@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # Web Server
+  web:
+    build: .                # <--- เปลี่ยนจาก image: ... เป็น build: .
+    container_name: sarabun_web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html/
+    depends_on:             # <--- เพิ่มเพื่อให้แน่ใจว่า DB รันก่อน Web
+      - db
+
+  # Database Server (เหมือนเดิม)
+  db:
+    image: mysql:8.0
+    container_name: sarabun_db
+    environment:
+      MYSQL_DATABASE: db_edms
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  # phpMyAdmin (เหมือนเดิม)
+  pma:
+    image: phpmyadmin/phpmyadmin
+    container_name: sarabun_pma
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "8888:80"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
